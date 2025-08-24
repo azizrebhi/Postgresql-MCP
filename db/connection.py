@@ -112,7 +112,7 @@ def run_sql(sql: str):
         cur.execute(sql)
         try:
             results = cur.fetchall()  # list of dicts
-            print("[DEBUG] Query results:", results)
+            
         except psycopg2.ProgrammingError:
             results = "Query executed successfully."
         conn.commit()
