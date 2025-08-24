@@ -1,0 +1,2 @@
+2025-08-23T16:08:17.501601 - get_schema_tool - invalid dsn: missing "=" after "postgresql+psycopg2://postgres:postgre@localhost:5432/mydatabase" in connection info string
+
