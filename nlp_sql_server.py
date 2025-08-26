@@ -263,66 +263,7 @@ def get_execution_plan(query: str) -> dict:
         return {"error": str(e)}
 
 
-# --- prompts ---
-@mcp.prompt()
-def generate_sql_prompt(schema: str, user_request: str, slow_queries: str = "", error_queries: str = "") -> str:
-    slow_section = f"\n\nAvoid repeating these slow queries:\n{slow_queries}" if slow_queries else ""
-    error_section = f"\n\nAvoid repeating these queries that caused errors:\n{error_queries}" if error_queries else ""
 
-    return f"""
-Given this database schema:
-{schema}
-
-User request:
-{user_request}
-{slow_section}
-{error_section}
-
-Write a valid and optimized SQL query for the request.
-
-IMPORTANT:
-- Avoid patterns from the slow and error queries above.
-- If deleting a user, remove dependent records in proper order unless cascading deletes are set.
-- Return ONLY the SQL statements without markdown or explanation.
-"""
-
-
-@mcp.prompt()
-def analyze_schema_prompt(schema: str, slow_queries: str = "", error_queries: str = "") -> str:
-    slow_section = f"\n\nAdditional Context – Recent Slow Queries:\n{slow_queries}" if slow_queries else ""
-    error_section = f"\n\nAdditional Context – Recent Error Queries:\n{error_queries}" if error_queries else ""
-
-    return f"""
-You are a senior database architect and performance expert.
-
-Schema:
-{schema}
-{slow_section}
-{error_section}
-
-Please include:
-
-1. Performance Issues
-2. Normalization & Design
-3. Security Considerations
-4. Constraints & Referential Integrity
-"""
-
-
-@mcp.prompt()
-def detect_intent_prompt(user_query: str) -> str:
-    return f"""
-You are an intent classifier. Classify the user's query intent as one of:
-- generate_sql
-- analyze_schema
-- show_schema
-- get_execution_plan
-- show_slow_queries
-
-User query: "{user_query}"
-
-Return ONLY one intent keyword.
-"""
 
 
 if __name__ == "__main__":
