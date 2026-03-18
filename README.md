@@ -33,7 +33,7 @@ This MCP server enables AI assistants (like Claude) to interact with PostgreSQL 
 ### 1. Clone and Install Dependencies
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/azizrebhi/Postgresql-MCP
 cd nlp-to-sql
 pip install -r requirements.txt
 ```
