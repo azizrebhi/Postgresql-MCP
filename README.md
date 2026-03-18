@@ -1,45 +1,33 @@
 # NLP to SQL MCP Server
 
-A powerful Model Context Protocol (MCP) server that provides intelligent natural language to SQL translation capabilities with PostgreSQL database analysis, performance monitoring, and error tracking.
+A Model Context Protocol (MCP) server that provides PostgreSQL database access to AI assistants through natural language queries.
 
-## 🚀 What is this?
+## Features
 
-This MCP server enables AI assistants (like Claude) to interact with PostgreSQL databases through natural language queries. It provides:
+- **Schema Analysis**: Automatically introspect PostgreSQL databases
+- **Query Execution**: Run SQL queries safely with error handling
+- **Performance Monitoring**: Track slow queries from PostgreSQL logs
+- **Error Tracking**: Parse PostgreSQL logs to identify failed queries
+- **Execution Plans**: Analyze query performance with EXPLAIN ANALYZE
+- **Pagination Support**: Efficient result handling for large datasets
 
-- **Schema Analysis**: Automatically analyze your database structure
-- **SQL Query Generation**: Convert natural language to optimized SQL
-- **Performance Monitoring**: Track slow queries and analyze execution plans
-- **Error Tracking**: Parse PostgreSQL logs to identify problematic queries
-- **Database Operations**: Execute queries safely with error handling
-
-## ✨ Features
-
-- 🗄️ **Dynamic Schema Discovery**: Automatically introspect PostgreSQL databases
-- 🔍 **Query Optimization**: Generate efficient SQL with performance considerations
-- 📊 **Execution Plan Analysis**: Get detailed query execution plans with EXPLAIN ANALYZE
-- 📋 **Log Analysis**: Parse PostgreSQL logs to extract slow and error queries
-- 🛡️ **Safe Execution**: Built-in error handling and logging
-- 📈 **Performance Insights**: Track query performance and identify bottlenecks
-
-## 🛠️ Installation & Setup
+## Installation
 
 ### Prerequisites
 
 - Python 3.12 or higher
 - PostgreSQL database
-
-- github copilot , Claude Desktop or another MCP-compatible client
+- GitHub Copilot, Claude Desktop, or another MCP-compatible client
 
 ### 1. Clone and Install Dependencies
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/azizrebhi/Postgresql-MCP
 cd nlp-to-sql
 pip install -r requirements.txt
 ```
 
 Or using uv (recommended):
-
 ```bash
 uv sync
 ```
@@ -71,7 +59,6 @@ To enable log analysis features, configure your PostgreSQL instance to log slow 
 Add to your `postgresql.conf`:
 
 ```conf
-
 # Log all statements for debugging (optional)
 log_statement = 'all'
 
@@ -102,15 +89,16 @@ nlp-to-sql/
 └── README.md              # This file
 ```
 
-## 🔧 IDE Configuration
+## IDE Configuration
 
 ### VS Code Configuration
 
 To use this MCP server with VS Code, you need to configure it in an `mcp.json` file.
 
 **Location of mcp.json for VS Code:**
+
 - **Windows**: `%APPDATA%\Code\User\mcp.json`
-- **macOS**: `~/Library/Application Support/Code/User/mcp.json`  
+- **macOS**: `~/Library/Application Support/Code/User/mcp.json`
 - **Linux**: `~/.config/Code/User/mcp.json`
 
 Add this to your VS Code `mcp.json`:
@@ -131,6 +119,7 @@ Add this to your VS Code `mcp.json`:
 ```
 
 **Example for your specific setup:**
+
 ```json
 {
   "mcp": {
@@ -164,6 +153,7 @@ You can also configure it per workspace by creating a `.vscode/mcp.json` file in
 ```
 
 **Prerequisites for VS Code:**
+
 1. Install the MCP extension for VS Code (if available)
 2. Or use GitHub Copilot with MCP support
 3. Ensure your Python environment is properly configured
@@ -219,34 +209,50 @@ Create an `mcp.json` file in your project root or IntelliJ configuration directo
   }
 }
 ```
-```
+
 **Prerequisites for IntelliJ IDEA:**
+
 1. Python plugin installed
 2. MCP plugin (if available)
 3. Properly configured Python interpreter
 4. Environment variables set up correctly
 
-### Environment Variables Setup
+### Claude Desktop Configuration
 
-Create a `.env` file in your project root directory:
+Add to `claude_desktop_config.json`:
 
-```bash
-# .env file
-DB_URL=postgresql://username:password@host:port/database_name
-LOG_DIR=logs
-
-# Example:
-DB_URL=postgresql://postgres:mypassword@localhost:5432/ecommerce_db
-LOG_DIR=logs
+```json
+{
+  "mcpServers": {
+    "database": {
+      "command": "uv",
+      "args": ["run", "python", "/path/to/nlp-to-sql/nlp_sql_server.py"],
+      "env": {
+        "DB_URL": "postgresql://user:password@localhost:5432/dbname"
+      }
+    }
+  }
+}
 ```
 
-The MCP server will automatically load these environment variables when it starts.
+## Usage
 
-## 🎯 Usage Examples
+### Run the Server
 
-Once configured in VS Code or IntelliJ IDEA, you can use natural language to interact with your database through the MCP server:
+```bash
+# With uv
+uv run python nlp_sql_server.py
+
+# Or with python directly
+python nlp_sql_server.py
+```
+
+## Usage Examples
+
+Once configured in VS Code, IntelliJ IDEA, or Claude Desktop, you can use natural language to interact with your database through the MCP server:
 
 ### Basic Queries
+
 ```
 "Show me all users"
 "How many orders were placed last month?"
@@ -254,6 +260,7 @@ Once configured in VS Code or IntelliJ IDEA, you can use natural language to int
 ```
 
 ### Schema Analysis
+
 ```
 "Analyze the database schema"
 "What tables do we have?"
@@ -261,6 +268,7 @@ Once configured in VS Code or IntelliJ IDEA, you can use natural language to int
 ```
 
 ### Performance Analysis
+
 ```
 "Show me slow queries from the logs"
 "What are the recent database errors?"
@@ -268,57 +276,61 @@ Once configured in VS Code or IntelliJ IDEA, you can use natural language to int
 ```
 
 ### Data Operations
+
 ```
 "Update user John Doe's email to john.new@email.com"
 "Delete all orders older than 2 years"
 "Create a report of monthly sales"
 ```
 
-## 🛡️ Available MCP Tools
+## Available MCP Tools
 
 The server provides these tools to the MCP client:
 
 | Tool | Description |
 |------|-------------|
-| `get_schema_tool` | Returns the complete database schema |
-| `run_query` | Executes SQL queries safely with results |
-| `get_execution_plan` | Runs EXPLAIN ANALYZE for query optimization |
-| `get_slow_queries_from_plain_logs` | Extracts slow queries from PostgreSQL logs |
-| `get_error_queries_from_plain_logs` | Extracts error queries from PostgreSQL logs |
-| `generate_sql_prompt` | Generates optimized SQL from natural language |
-| `analyze_schema_prompt` | Provides schema analysis and recommendations |
+| `get_schema_tool` | Returns the complete database schema including tables, columns, relationships, and constraints |
+| `run_query` | Executes SQL queries safely with results. Automatically adds LIMIT to SELECT queries to prevent token overflow |
+| `get_execution_plan` | Runs EXPLAIN ANALYZE for query optimization and performance metrics |
+| `get_slow_queries_from_plain_logs` | Extracts slow queries from PostgreSQL logs. Supports pagination (limit, offset) and duration filtering |
+| `get_error_queries_from_plain_logs` | Extracts error queries from PostgreSQL logs. Supports pagination (limit, offset) |
 
+## Testing
 
+Create a test database:
 
-## 🔧 Troubleshooting
+```sql
+CREATE DATABASE testdb;
+
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    username VARCHAR(50) NOT NULL,
+    email VARCHAR(100) NOT NULL
+);
+
+INSERT INTO users (username, email) VALUES 
+    ('alice', 'alice@example.com'),
+    ('bob', 'bob@example.com');
+```
+
+Then test the MCP server with MCP Inspector:
+Troubleshooting
 
 ### Common Issues
 
 **1. Connection Error**
+
 ```
 Error: could not connect to server
 ```
-**Solution**: Check your `DB_URL` in the `.env` file and ensure PostgreSQL is running.
+
+**Solution:** Check your `DB_URL` in the `.env` file and ensure PostgreSQL is running.
 
 **2. Module Not Found**
+
 ```
 ModuleNotFoundError: No module named 'psycopg2'
-```
-**Solution**: Install dependencies with `pip install -r requirements.txt` or `uv sync`.
-
-**3. Log Files Not Found**
-```
-No log files found in logs/
-```
-**Solution**: Either configure PostgreSQL logging or create empty log files for testing.
-
-**4. MCP Server Not Starting**
-```
-Failed to start MCP server
-```
-**Solution**: Check the file paths in your `mcp.json` configuration and ensure Python can find the script.
-
-## 🚀 Development
+```Development
 
 ### Project Structure
 
@@ -335,18 +347,30 @@ nlp-to-sql/
 
 ### Key Dependencies
 
-- `mcp`: Model Context Protocol framework
-- `psycopg2-binary`: PostgreSQL adapter for Python
-- `python-dotenv`: Environment variable management
-- `tabulate`: Pretty table formatting
+- **mcp**: Model Context Protocol framework
+- **psycopg2-binary**: PostgreSQL adapter for Python
+- **python-dotenv**: Environment variable management
+- **tabulate**: Pretty table formatting
 
 ### Adding New Features
 
-1. **New Tools**: Add functions decorated with `@mcp.tool()` and `@safe_tool`
-2. **Database Operations**: Extend `db/connection.py` with new utilities
-3. **Log Parsing**: Add new regex patterns for different log formats
+- **New Tools**: Add functions decorated with `@mcp.tool()` and `@safe_tool`
+- **Database Operations**: Extend `db/connection.py` with new utilities
+- **Log Parsing**: Add new regex patterns for different log formats
 
-## 🤝 Contributing
+## Features Implemented
+
+- ✅ MCP protocol over stdio transport
+- ✅ Database schema introspection
+- ✅ Query execution with safety checks
+- ✅ PostgreSQL log parsing (slow/failed queries)
+- ✅ Pagination support for large result sets (limit/offset)
+- ✅ Automatic LIMIT clause injection for SELECT queries
+- ✅ Execution plan analysis with EXPLAIN ANALYZE
+- ✅ Error handling and logging
+- ✅ Token efficiency optimizations
+
+## Contributing
 
 1. Fork the repository
 2. Create a feature branch
@@ -354,4 +378,39 @@ nlp-to-sql/
 4. Add tests if applicable
 5. Submit a pull request
 
-**Happy querying! 🎉**
+## License
+
+MIT License
+
+## Author
+
+Built during internship at Sofrecom Tunisie (Jul-Aug 2025).
+
+---
+
+Happy querying! 🎉
+├── db/
+│   └── connection.py      # Database connection helpers
+├── pyproject.toml         # Project configuration
+├── requirements.txt       # Python dependencies
+└── README.md             # This file
+```
+
+## Features Implemented
+
+- ✅ MCP protocol over stdio transport
+- ✅ Database schema introspection
+- ✅ Query execution with safety checks
+- ✅ PostgreSQL log parsing (slow/failed queries)
+- ✅ Pagination support for large result sets
+- ✅ Automatic LIMIT clause injection
+- ✅ Execution plan analysis
+- ✅ Error handling and logging
+
+## License
+
+MIT License
+
+## Author
+
+Built during internship at Sofrecom Tunisie (Jul-Aug 2025).

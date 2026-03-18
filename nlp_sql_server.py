@@ -79,15 +79,22 @@ def get_schema_tool() -> dict:
 
 @mcp.tool()
 @safe_tool
-def get_error_queries_from_plain_logs(limit=10):
+def get_error_queries_from_plain_logs(limit=10, offset=0):
     """
     Parse PostgreSQL logs to extract error queries.
+    Supports pagination for large result sets.
+    
+    Args:
+        limit: Maximum queries to return (default: 10, max: 100)
+        offset: Number of queries to skip (for pagination)
     """
+    # Enforce reasonable limits for token efficiency
+    limit = min(limit, 100)
     error_queries = []
 
     # Check if LOG_DIR exists and has files
     if not os.path.exists(LOG_DIR) or not os.listdir(LOG_DIR):
-        return {"error_queries": [], "message": f"No log files found in {LOG_DIR}"}
+        return {"error_queries": [], "message": f"No log files found in {LOG_DIR}", "total": 0}
 
     error_message_pattern = re.compile(
         r'^(?P<timestamp>\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d+ .+?) \[\d+\] (?:ERREUR|ERROR):\s*(?P<message>.+)$',
@@ -138,8 +145,8 @@ def get_error_queries_from_plain_logs(limit=10):
                         "query": sql_query
                     })
 
-                    if len(error_queries) >= limit:
-                        return {"error_queries": error_queries[:limit]}
+                    if len(error_queries) >= limit + offset:
+                        break
 
                     i = j
                 else:
@@ -148,8 +155,28 @@ def get_error_queries_from_plain_logs(limit=10):
         except Exception:
             traceback.print_exc()
 
-    return {"error_queries": error_queries[:limit]}
+    # Apply pagination
+    total = len(error_queries)
+    start = offset
+    end = offset + limit
+    paginated = error_queries[start:end]
+    , offset=0):
+    """
+    Parse PostgreSQL logs to extract slow queries.
+    Supports pagination for large result sets.
+    
+    Args:
+        limit: Maximum queries to return (default: 10, max: 100)
+        min_duration_ms: Minimum duration to consider slow (default: 0)
+        offset: Number of queries to skip (for pagination)
+    """
+    # Enforce reasonable limits for token efficiency
+    limit = min(limit, 100)
+    slow_queries = []
 
+    # Check if LOG_DIR exists and has files
+    if not os.path.exists(LOG_DIR) or not os.listdir(LOG_DIR):
+        return {"slow_queries": [], "message": f"No log files found in {LOG_DIR}", "total": 0
 
 @mcp.tool()
 @safe_tool
@@ -181,8 +208,8 @@ def get_slow_queries_from_plain_logs(limit=10, min_duration_ms=0):
                 lines = [
                     l.encode('latin1').decode('utf-8', errors='ignore').rstrip()
                     for l in f
-                ]
-
+                ] + offset:
+                            break
             i = 0
             while i < len(lines):
                 match = log_entry_start_pattern.match(lines[i])
@@ -203,7 +230,31 @@ def get_slow_queries_from_plain_logs(limit=10, min_duration_ms=0):
 
                         if len(slow_queries) >= limit:
                             return {"slow_queries": slow_queries[:limit]}
-                    else:
+    # Apply pagination
+    total = len(slow_queries)
+    start = offset
+    end = offset + limit
+    paginated = slow_queries[start:end]
+    , limit: int = 100) -> dict:
+    """
+    Executes a SQL query and returns raw + markdown table.
+    
+    Args:
+        sql: SQL query to execute
+        limit: Maximum rows to return (default: 100, prevents token overflow)
+    """
+    try:
+        # Add LIMIT if not present in SELECT queries (for token efficiency)
+        sql_upper = sql.strip().upper()
+        if sql_upper.startswith('SELECT') and 'LIMIT' not in sql_upper:
+            sql = f"{sql.rstrip(';')} LIMIT {limit}"
+        "slow_queries": paginated,
+        "total": total,
+        "limit": limit,
+        "offset": offset,
+        "has_more": end < total,
+        "min_duration_ms": min_duration_ms
+    
                         i += 1
                 else:
                     i += 1
